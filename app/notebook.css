@@ -138,6 +138,10 @@
   touch-action: pan-y pinch-zoom;
 }
 
+.nb-book[data-zoomed] {
+  touch-action: auto;
+}
+
 .nb-bookback {
   position: absolute;
   inset: -9px -11px -13px -11px;
