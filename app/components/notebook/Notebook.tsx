@@ -148,6 +148,8 @@ export default function Notebook() {
   const [metrics, setMetrics] = useState<{ colw: number; colh: number } | null>(null);
   const [counts, setCounts] = useState<number[] | null>(null);
   const [fontsReady, setFontsReady] = useState(false);
+  /** pinch-zoomed in: one-finger drags pan the zoomed view instead of turning pages */
+  const [zoomed, setZoomed] = useState(false);
 
   const pendingRef = useRef<number | null>(null);
   const flipCount = useRef(0);
@@ -517,9 +519,18 @@ export default function Notebook() {
     };
   }, []);
 
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return undefined;
+    const onResize = () => setZoomed(vv.scale > 1.01);
+    onResize();
+    vv.addEventListener("resize", onResize);
+    return () => vv.removeEventListener("resize", onResize);
+  }, []);
+
   // touch swipe = page turn
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.pointerType !== "touch") return;
+    if (e.pointerType !== "touch" || (window.visualViewport?.scale ?? 1) > 1.01) return;
     swipeRef.current = { x: e.clientX, y: e.clientY };
   };
   const onPointerUp = (e: React.PointerEvent) => {
@@ -531,6 +542,9 @@ export default function Notebook() {
       if (dx < 0) stepNext();
       else stepPrev();
     }
+  };
+  const onPointerCancel = () => {
+    swipeRef.current = null;
   };
 
   const onCoverTransitionEnd = (e: React.TransitionEvent) => {
@@ -621,9 +635,11 @@ export default function Notebook() {
         <div
           className="nb-book"
           data-cover={coverIsOpen ? "open" : "closed"}
+          data-zoomed={zoomed || undefined}
           suppressHydrationWarning
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
         >
           <div className="nb-bookback" aria-hidden="true" />
 

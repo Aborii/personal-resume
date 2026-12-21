@@ -133,6 +133,13 @@
   position: relative;
   width: min(1150px, 100%, calc((100dvh - 130px) * 1.45));
   aspect-ratio: 1.45;
+  /* Chrome cancels a touch pointer it may pan with, so pointerup (the swipe page turn) never
+     fires; keep vertical scroll and pinch-zoom, leave horizontal moves to the swipe */
+  touch-action: pan-y pinch-zoom;
+}
+
+.nb-book[data-zoomed] {
+  touch-action: auto;
 }
 
 .nb-bookback {
