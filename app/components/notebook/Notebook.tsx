@@ -532,6 +532,9 @@ export default function Notebook() {
       else stepPrev();
     }
   };
+  const onPointerCancel = () => {
+    swipeRef.current = null;
+  };
 
   const onCoverTransitionEnd = (e: React.TransitionEvent) => {
     if (e.target !== e.currentTarget || e.propertyName !== "transform") return;
@@ -624,6 +627,7 @@ export default function Notebook() {
           suppressHydrationWarning
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
         >
           <div className="nb-bookback" aria-hidden="true" />
 
