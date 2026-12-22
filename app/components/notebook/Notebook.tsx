@@ -257,7 +257,6 @@ export default function Notebook() {
       const n = Math.max(1, Math.round((flow.scrollWidth + COL_GAP) / (metrics.colw + COL_GAP)));
       next.push(n);
     });
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- counts come from measuring flows that only exist after commit
     setCounts((prev) => (prev && prev.length === next.length && prev.every((v, i) => v === next[i]) ? prev : next));
     // one-page view ignores the measured counts, so nothing renumbers
     if (!isDesktop()) return;
