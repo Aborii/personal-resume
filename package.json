@@ -38,7 +38,7 @@
     "@vercel/og": "^1.4.0",
     "baseline-browser-mapping": "^2.9.14",
     "eslint": "^9.39.2",
-    "eslint-config-next": "^16.5.3",
+    "eslint-config-next": "16.5.3",
     "husky": "^9.1.7",
     "playwright": "^1.57.0",
     "tailwindcss": "^4.1.18",
