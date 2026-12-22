@@ -23,6 +23,15 @@ async function generateOGImage(
   jsx: JSX.Element,
   options: ImageResponseOptions = {},
 ): Promise<void> {
+  // satori fetches a fallback font online for any character the bundled fonts lack, and drops
+  // the character when that fails; refuse instead, so a missing glyph fails here, not in a preview
+  const realFetch = globalThis.fetch;
+  const fallbackRequests: string[] = [];
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
+    fallbackRequests.push(String(input));
+    throw new Error("font fallback disabled");
+  }) as typeof fetch;
+
   try {
     const response = new ImageResponse(jsx, {
       width: 1200,
@@ -31,6 +40,11 @@ async function generateOGImage(
     });
 
     const imageBuffer = await response.arrayBuffer();
+    if (fallbackRequests.length > 0) {
+      throw new Error(
+        `text uses characters neither bundled font has (${fallbackRequests.join(", ")})`,
+      );
+    }
     const outputPath = join(publicDir, filename);
 
     writeFileSync(outputPath, Buffer.from(imageBuffer));
@@ -38,6 +52,9 @@ async function generateOGImage(
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(`❌ Failed to generate ${filename}:`, errorMessage);
+    process.exitCode = 1;
+  } finally {
+    globalThis.fetch = realFetch;
   }
 }
 
