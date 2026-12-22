@@ -94,9 +94,11 @@ const PAGE = { left: 70, top: 44, width: 1060, height: LINE * 12 };
 // line-height to one rule so text sits on the rules; this does the same in satori.
 const BASELINE = { Caveat: 0.33, "Patrick Hand": 0.365 } as const;
 
-/** text whose first baseline sits on rule `row`; wrapped lines fall on the rules below it */
-const onRule = (
-  row: number,
+/**
+ * A block of text in a column of rules: each line box is one rule tall, so the block takes a
+ * whole number of rules however it wraps, and it is nudged down so every baseline sits on a rule.
+ */
+const ruled = (
   font: keyof typeof BASELINE,
   fontSize: number,
   style: Style,
@@ -104,8 +106,8 @@ const onRule = (
 ): JSX.Element =>
   el(
     {
-      position: "absolute",
-      top: row * LINE - LINE / 2 - BASELINE[font] * fontSize,
+      position: "relative",
+      top: LINE / 2 - BASELINE[font] * fontSize,
       fontFamily: font,
       fontWeight: font === "Caveat" ? 700 : 400,
       fontSize,
@@ -310,8 +312,10 @@ async function generateResumeOGImage(): Promise<void> {
     CHIP.height / 2 + BASELINE["Patrick Hand"] * CHIP.font;
   const chips = el(
     {
-      position: "absolute",
-      top: 7 * LINE - chipLabelBaseline,
+      position: "relative",
+      top: LINE - chipLabelBaseline,
+      // pads the last row out to a whole rule, so the next block starts on the grid
+      paddingBottom: LINE - CHIP.height,
       width: 450,
       flexWrap: "wrap",
       columnGap: 12,
@@ -340,38 +344,37 @@ async function generateResumeOGImage(): Promise<void> {
     {
       position: "absolute",
       left: 606,
-      top: 0,
+      // rules 2 to 11: the first line sits on the second rule, the domain on the last full one
+      top: LINE,
+      height: PAGE.height - 2 * LINE,
       width: 450,
-      height: PAGE.height,
+      flexDirection: "column",
     },
     [
-      onRule(
-        2,
+      ruled(
         "Patrick Hand",
         24,
         { color: nb.inkFaint },
         "field notes · full-stack engineering",
       ),
-      onRule(
-        3,
+      ruled(
         "Caveat",
         50,
         { color: nb.ink, width: 450 },
         resumeData.og.identityLine,
       ),
-      onRule(
-        5,
+      ruled(
         "Patrick Hand",
         25,
         { color: nb.inkSoft, width: 440 },
         resumeData.og.experienceLine,
       ),
       chips,
-      onRule(
-        10,
+      ruled(
         "Caveat",
         38,
-        { color: nb.cover1, alignItems: "center", gap: 10 },
+        // pinned to the bottom rule; longer text above uses up the blank rules first
+        { color: nb.cover1, alignItems: "center", gap: 10, marginTop: "auto" },
         [
           site,
           // drawn rather than typed: neither font has "→", and a missing glyph makes satori fetch a font online
