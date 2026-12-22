@@ -306,14 +306,15 @@ async function generateResumeOGImage(): Promise<void> {
     ],
   );
 
-  // tags one rule apart, each label's baseline on a rule
+  // tags one rule apart, each boxed into the space between two rules (rules are 2px, drawn
+  // from the top of their row, so a row's clear space starts 2px down)
   const CHIP = { font: 23, border: 2, height: LINE - 10 };
-  const chipLabelBaseline =
-    CHIP.height / 2 + BASELINE["Patrick Hand"] * CHIP.font;
   const chips = el(
     {
       position: "relative",
-      top: LINE - chipLabelBaseline,
+      top: 2 + (LINE - 2 - CHIP.height) / 2,
+      // one blank row between the experience line and the tags
+      marginTop: LINE,
       // pads the last row out to a whole rule, so the next block starts on the grid
       paddingBottom: LINE - CHIP.height,
       width: 450,
