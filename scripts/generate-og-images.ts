@@ -326,7 +326,8 @@ async function generateResumeOGImage(): Promise<void> {
     resumeData.og.topSkills.map((skill, i) =>
       el(
         {
-          height: CHIP.height,
+          // satori draws the border outside `height`, so subtract it to keep the box CHIP.height tall
+          height: CHIP.height - CHIP.border * 2,
           alignItems: "center",
           padding: "0 14px",
           fontFamily: "Patrick Hand",
