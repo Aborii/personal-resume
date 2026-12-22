@@ -85,8 +85,37 @@ const nb = {
   stickies: ["#fdf0a0", "#ffd3de", "#c8f0d0", "#cfe4ff", "#ffdcaa"],
 };
 
-const PAGE = { left: 70, top: 38, width: 1060, height: 548 };
 const LINE = 44;
+// a whole number of rules tall, so the spiral can sit one ring per row
+const PAGE = { left: 70, top: 44, width: 1060, height: LINE * 12 };
+
+// Where the baseline falls inside a line box one rule tall, as a fraction of the font size:
+// (ascent + descent) / 2 / unitsPerEm from each font's hhea table. The notebook sets every
+// line-height to one rule so text sits on the rules; this does the same in satori.
+const BASELINE = { Caveat: 0.33, "Patrick Hand": 0.365 } as const;
+
+/**
+ * A block of text in a column of rules: each line box is one rule tall, so the block takes a
+ * whole number of rules however it wraps, and it is nudged down so every baseline sits on a rule.
+ */
+const ruled = (
+  font: keyof typeof BASELINE,
+  fontSize: number,
+  style: Style,
+  children: JSX.Element | string | (JSX.Element | string)[],
+): JSX.Element =>
+  el(
+    {
+      position: "relative",
+      top: LINE / 2 - BASELINE[font] * fontSize,
+      fontFamily: font,
+      fontWeight: font === "Caveat" ? 700 : 400,
+      fontSize,
+      lineHeight: `${LINE}px`,
+      ...style,
+    },
+    children,
+  );
 
 function fontFile(pkg: string, file: string): Buffer {
   return readFileSync(
@@ -114,28 +143,36 @@ async function generateResumeOGImage(): Promise<void> {
     }),
   );
 
-  const rings = Array.from({ length: 10 }, (_, i) => {
-    const y = 34 + i * 52;
+  // one ring per row, centred between two rules; each wire ends in its punched hole, stopping
+  // short of the centre so the hole's far side shows past it
+  const WIRE = { length: 74, thick: 16, angle: -24 };
+  const rad = (WIRE.angle * Math.PI) / 180;
+  const capReach = WIRE.length / 2 - WIRE.thick / 2 + 6;
+  const hole = { x: 30, r: 9 };
+  const rings = Array.from({ length: PAGE.height / LINE }, (_, i) => {
+    const hy = i * LINE + LINE / 2;
+    const cx = hole.x - capReach * Math.cos(rad);
+    const cy = hy - capReach * Math.sin(rad);
     return [
       el({
         position: "absolute",
-        left: 22,
-        top: y + 2,
-        width: 16,
-        height: 16,
-        borderRadius: 8,
+        left: hole.x - hole.r,
+        top: hy - hole.r,
+        width: hole.r * 2,
+        height: hole.r * 2,
+        borderRadius: hole.r,
         background: "#5b4a34",
       }),
       el({
         position: "absolute",
-        left: -34,
-        top: y - 6,
-        width: 74,
-        height: 16,
-        borderRadius: 8,
+        left: cx - WIRE.length / 2,
+        top: cy - WIRE.thick / 2,
+        width: WIRE.length,
+        height: WIRE.thick,
+        borderRadius: WIRE.thick / 2,
         background: "linear-gradient(180deg, #ffffff, #c9c9c9 45%, #8d8d8d)",
         boxShadow: "0 3px 4px rgba(40, 25, 10, 0.45)",
-        transform: "rotate(-24deg)",
+        transform: `rotate(${WIRE.angle}deg)`,
       }),
     ];
   }).flat();
@@ -269,19 +306,34 @@ async function generateResumeOGImage(): Promise<void> {
     ],
   );
 
+  // tags one rule apart, each label's baseline on a rule
+  const CHIP = { font: 23, border: 2, height: LINE - 10 };
+  const chipLabelBaseline =
+    CHIP.height / 2 + BASELINE["Patrick Hand"] * CHIP.font;
   const chips = el(
-    { flexWrap: "wrap", gap: 12, marginTop: 20, width: 440 },
+    {
+      position: "relative",
+      top: LINE - chipLabelBaseline,
+      // pads the last row out to a whole rule, so the next block starts on the grid
+      paddingBottom: LINE - CHIP.height,
+      width: 450,
+      flexWrap: "wrap",
+      columnGap: 12,
+      rowGap: LINE - CHIP.height,
+    },
     resumeData.og.topSkills.map((skill, i) =>
       el(
         {
+          height: CHIP.height,
+          alignItems: "center",
+          padding: "0 14px",
           fontFamily: "Patrick Hand",
-          fontSize: 25,
+          fontSize: CHIP.font,
+          lineHeight: `${CHIP.height - CHIP.border * 2}px`,
           color: nb.ink,
-          padding: "4px 16px",
           background: nb.stickies[i % nb.stickies.length] ?? nb.paper,
-          border: "2px solid rgba(40, 55, 79, 0.55)",
+          border: `${CHIP.border}px solid rgba(40, 55, 79, 0.55)`,
           borderRadius: 8,
-          transform: `rotate(${i % 2 ? 1.5 : -1.5}deg)`,
         },
         skill,
       ),
@@ -292,47 +344,37 @@ async function generateResumeOGImage(): Promise<void> {
     {
       position: "absolute",
       left: 606,
-      top: 54,
-      width: 430,
+      // rules 2 to 11: the first line sits on the second rule, the domain on the last full one
+      top: LINE,
+      height: PAGE.height - 2 * LINE,
+      width: 450,
       flexDirection: "column",
     },
     [
-      el(
-        { fontFamily: "Patrick Hand", fontSize: 26, color: nb.inkFaint },
+      ruled(
+        "Patrick Hand",
+        24,
+        { color: nb.inkFaint },
         "field notes · full-stack engineering",
       ),
-      el(
-        {
-          fontFamily: "Caveat",
-          fontWeight: 700,
-          fontSize: 54,
-          color: nb.ink,
-          lineHeight: 1.0,
-          marginTop: 6,
-        },
+      ruled(
+        "Caveat",
+        50,
+        { color: nb.ink, width: 450 },
         resumeData.og.identityLine,
       ),
-      el(
-        {
-          fontFamily: "Patrick Hand",
-          fontSize: 25,
-          color: nb.inkSoft,
-          lineHeight: 1.35,
-          marginTop: 14,
-        },
+      ruled(
+        "Patrick Hand",
+        25,
+        { color: nb.inkSoft, width: 440 },
         resumeData.og.experienceLine,
       ),
       chips,
-      el(
-        {
-          fontFamily: "Caveat",
-          fontWeight: 700,
-          fontSize: 38,
-          color: nb.cover1,
-          marginTop: 16,
-          alignItems: "center",
-          gap: 10,
-        },
+      ruled(
+        "Caveat",
+        38,
+        // pinned to the bottom rule; longer text above uses up the blank rules first
+        { color: nb.cover1, alignItems: "center", gap: 10, marginTop: "auto" },
         [
           site,
           // drawn rather than typed: neither font has "→", and a missing glyph makes satori fetch a font online
