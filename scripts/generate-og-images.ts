@@ -23,6 +23,15 @@ async function generateOGImage(
   jsx: JSX.Element,
   options: ImageResponseOptions = {},
 ): Promise<void> {
+  // satori fetches a fallback font online for any character the bundled fonts lack, and drops
+  // the character when that fails; refuse instead, so a missing glyph fails here, not in a preview
+  const realFetch = globalThis.fetch;
+  const fallbackRequests: string[] = [];
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
+    fallbackRequests.push(String(input));
+    throw new Error("font fallback disabled");
+  }) as typeof fetch;
+
   try {
     const response = new ImageResponse(jsx, {
       width: 1200,
@@ -31,6 +40,11 @@ async function generateOGImage(
     });
 
     const imageBuffer = await response.arrayBuffer();
+    if (fallbackRequests.length > 0) {
+      throw new Error(
+        `text uses characters neither bundled font has (${fallbackRequests.join(", ")})`,
+      );
+    }
     const outputPath = join(publicDir, filename);
 
     writeFileSync(outputPath, Buffer.from(imageBuffer));
@@ -38,6 +52,9 @@ async function generateOGImage(
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(`❌ Failed to generate ${filename}:`, errorMessage);
+    process.exitCode = 1;
+  } finally {
+    globalThis.fetch = realFetch;
   }
 }
 
@@ -123,6 +140,55 @@ async function generateResumeOGImage(): Promise<void> {
     ];
   }).flat();
 
+  const photo = `data:image/jpeg;base64,${readFileSync(join(publicDir, "Abdullah_Almofleh_image.jpg")).toString("base64")}`;
+  const city = resumeData.personalInfo.location.split(",")[0] ?? "";
+
+  // the same polaroid the notebook's identity page uses, taped onto the note
+  const polaroid = el(
+    {
+      position: "relative",
+      flexDirection: "column",
+      alignItems: "center",
+      padding: "8px 8px 0",
+      background: "#fdfdf8",
+      borderRadius: 2,
+      boxShadow: "0 10px 16px rgba(74, 50, 24, 0.3)",
+      transform: "rotate(-5deg)",
+    },
+    [
+      {
+        type: "img",
+        key: null,
+        props: {
+          src: photo,
+          width: 124,
+          height: 124,
+          style: { objectFit: "cover" },
+        },
+      },
+      el(
+        {
+          fontFamily: "Caveat",
+          fontWeight: 700,
+          fontSize: 22,
+          color: "#4a4f63",
+          height: 34,
+          alignItems: "center",
+        },
+        city,
+      ),
+      el({
+        position: "absolute",
+        top: -12,
+        left: 36,
+        width: 68,
+        height: 24,
+        background: "rgba(255, 255, 255, 0.6)",
+        transform: "rotate(-4deg)",
+      }),
+    ],
+  );
+
   const sticky = el(
     {
       position: "absolute",
@@ -147,26 +213,24 @@ async function generateResumeOGImage(): Promise<void> {
         background: "rgba(255, 255, 255, 0.55)",
         transform: "rotate(2deg)",
       }),
-      el(
-        {
-          fontFamily: "Caveat",
-          fontWeight: 700,
-          fontSize: 96,
-          color: nb.ink,
-          lineHeight: 0.95,
-        },
-        firstName ?? name,
-      ),
-      el(
-        {
-          fontFamily: "Caveat",
-          fontWeight: 700,
-          fontSize: 96,
-          color: nb.ink,
-          lineHeight: 0.95,
-        },
-        rest.join(" "),
-      ),
+      el({ alignItems: "center", gap: 18 }, [
+        polaroid,
+        el(
+          { flexDirection: "column" },
+          [firstName ?? name, rest.join(" ")].map((line) =>
+            el(
+              {
+                fontFamily: "Caveat",
+                fontWeight: 700,
+                fontSize: 70,
+                color: nb.ink,
+                lineHeight: 0.95,
+              },
+              line,
+            ),
+          ),
+        ),
+      ]),
       {
         type: "svg",
         key: null,
@@ -174,7 +238,7 @@ async function generateResumeOGImage(): Promise<void> {
           width: 260,
           height: 22,
           viewBox: "0 0 260 22",
-          style: { marginTop: 6 },
+          style: { marginTop: 18 },
           children: {
             type: "path",
             key: null,
@@ -190,19 +254,17 @@ async function generateResumeOGImage(): Promise<void> {
       },
       el(
         { flexDirection: "column", alignItems: "center", marginTop: 12 },
-        role
-          .split(/ (?=at )/)
-          .map((line) =>
-            el(
-              {
-                fontFamily: "Patrick Hand",
-                fontSize: 30,
-                color: nb.inkSoft,
-                lineHeight: 1.2,
-              },
-              line,
-            ),
+        role.split(/ (?=at )/).map((line) =>
+          el(
+            {
+              fontFamily: "Patrick Hand",
+              fontSize: 30,
+              color: nb.inkSoft,
+              lineHeight: 1.2,
+            },
+            line,
           ),
+        ),
       ),
     ],
   );
@@ -268,8 +330,34 @@ async function generateResumeOGImage(): Promise<void> {
           fontSize: 38,
           color: nb.cover1,
           marginTop: 16,
+          alignItems: "center",
+          gap: 10,
         },
-        `${site} →`,
+        [
+          site,
+          // drawn rather than typed: neither font has "→", and a missing glyph makes satori fetch a font online
+          {
+            type: "svg",
+            key: null,
+            props: {
+              width: 44,
+              height: 20,
+              viewBox: "0 0 44 20",
+              children: {
+                type: "path",
+                key: null,
+                props: {
+                  d: "M3 11 C 14 9, 26 11, 39 10 M30 3 L 40 10 L 31 17",
+                  stroke: nb.cover1,
+                  strokeWidth: 3.5,
+                  fill: "none",
+                  strokeLinecap: "round",
+                  strokeLinejoin: "round",
+                },
+              },
+            },
+          },
+        ],
       ),
     ],
   );
