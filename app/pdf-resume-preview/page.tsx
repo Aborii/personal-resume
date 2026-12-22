@@ -66,6 +66,7 @@ export default function PdfResumePreviewPage() {
 
   // Generate PDF on mount
   useEffect(() => {
+    // one-time generation of the preview blob on mount
     regeneratePDF();
 
     // Cleanup blob URL on unmount
