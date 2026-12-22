@@ -67,6 +67,7 @@ export default function PdfResumePreviewPage() {
   // Generate PDF on mount
   useEffect(() => {
     // one-time generation of the preview blob on mount
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the blob is built in the browser after mount
     regeneratePDF();
 
     // Cleanup blob URL on unmount
