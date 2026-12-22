@@ -86,6 +86,8 @@ const nb = {
 };
 
 const LINE = 44;
+/** rule thickness; each rule is drawn from the top of its row */
+const RULE = 2;
 // a whole number of rules tall, so the spiral can sit one ring per row
 const PAGE = { left: 70, top: 44, width: 1060, height: LINE * 12 };
 
@@ -138,7 +140,7 @@ async function generateResumeOGImage(): Promise<void> {
       left: 0,
       right: 0,
       top: (i + 1) * LINE,
-      height: 2,
+      height: RULE,
       background: nb.rule,
     }),
   );
@@ -306,13 +308,12 @@ async function generateResumeOGImage(): Promise<void> {
     ],
   );
 
-  // tags one rule apart, each boxed into the space between two rules (rules are 2px, drawn
-  // from the top of their row, so a row's clear space starts 2px down)
+  // tags one rule apart, each boxed into the clear space between two rules
   const CHIP = { font: 23, border: 2, height: LINE - 10 };
   const chips = el(
     {
       position: "relative",
-      top: 2 + (LINE - 2 - CHIP.height) / 2,
+      top: RULE + (LINE - RULE - CHIP.height) / 2,
       // one blank row between the experience line and the tags
       marginTop: LINE,
       // pads the last row out to a whole rule, so the next block starts on the grid
