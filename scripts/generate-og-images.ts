@@ -1,4 +1,4 @@
-import { writeFileSync, mkdirSync } from "fs";
+import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { ImageResponse } from "@vercel/og";
@@ -18,7 +18,11 @@ interface ImageResponseOptions {
   [key: string]: unknown;
 }
 
-async function generateOGImage(filename: string, jsx: JSX.Element, options: ImageResponseOptions = {}): Promise<void> {
+async function generateOGImage(
+  filename: string,
+  jsx: JSX.Element,
+  options: ImageResponseOptions = {},
+): Promise<void> {
   try {
     const response = new ImageResponse(jsx, {
       width: 1200,
@@ -37,166 +41,327 @@ async function generateOGImage(filename: string, jsx: JSX.Element, options: Imag
   }
 }
 
-async function generateResumeOGImage(): Promise<void> {
-  const jsx: JSX.Element = {
-    type: "div",
-    key: "og-resume-main",
-    props: {
-      style: {
-        height: "100%",
-        width: "100%",
-        display: "flex",
-        flexDirection: "column",
-        backgroundColor: "#1f2937",
-        backgroundImage: "linear-gradient(180deg, #0F2A2E, #0F4C3A, #0B5E3C)",
-        color: "white",
-        fontFamily: "system-ui, -apple-system, sans-serif",
-      },
-      children: [
-        // Header
-        {
-          type: "div",
-          props: {
-            style: {
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              padding: "50px 60px 30px",
-              textAlign: "center",
-            },
-            children: [
-              {
-                type: "h1",
-                props: {
-                  style: {
-                    fontSize: "68px",
-                    fontWeight: "bold",
-                    color: "#D1FAE5",
-                    marginBottom: "20px",
-                    lineHeight: 1.1,
-                  },
-                  children: resumeData.personalInfo.name,
-                },
-              },
-              {
-                type: "h2",
-                props: {
-                  style: {
-                    fontSize: "32px",
-                    fontWeight: "600",
-                    color: "#9CA3AF",
-                    marginBottom: "28px",
-                  },
-                  // the stack half of the title repeats the skill chips below
-                  children: resumeData.personalInfo.title.split("|")[0]?.trim(),
-                },
-              },
-              // Identity line (bold, impactful)
-              {
-                type: "div",
-                props: {
-                  style: {
-                    fontSize: "40px",
-                    fontWeight: "800",
-                    color: "#6EE7B7",
-                    marginBottom: "32px",
-                    lineHeight: 1.3,
-                  },
-                  children: resumeData.og.identityLine,
-                },
-              },
-            ],
-          },
-        },
-        // Skills section (reduced to 5 max)
-        {
-          type: "div",
-          props: {
-            style: {
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              padding: "0 60px 35px",
-            },
-            children: [
-              {
-                type: "div",
-                props: {
-                  style: {
-                    display: "flex",
-                    flexWrap: "wrap",
-                    justifyContent: "center",
-                    gap: "20px",
-                    maxWidth: "1000px",
-                  },
-                  children: resumeData.og.topSkills.map((skill, index) => ({
-                    type: "div",
-                    key: index,
-                    props: {
-                      style: {
-                        background: "#0E3B2F",
-                        border: "2px solid rgba(67, 206, 162, 0.55)",
-                        borderRadius: "999px",
-                        padding: "10px 20px",
-                        fontSize: "20px",
-                        fontWeight: "600",
-                        color: "#A7F3D0",
-                      },
-                      children: skill,
-                    },
-                  })),
-                },
-              },
-            ],
-          },
-        },
-        // Condensed experience line (replaces paragraph)
-        {
-          type: "div",
-          props: {
-            style: {
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              padding: "0 60px",
-              textAlign: "center",
-            },
-            children: [
-              {
-                type: "p",
-                props: {
-                  style: {
-                    fontSize: "26px",
-                    fontWeight: "500",
-                    color: "#CBD5E1",
-                    lineHeight: 1.5,
-                    maxWidth: "1000px",
-                  },
-                  children: resumeData.og.experienceLine,
-                },
-              },
-            ],
-          },
-        },
-        // Bottom gradient
-        {
-          type: "div",
-          props: {
-            style: {
-              position: "absolute",
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: "8px",
-              background: "linear-gradient(90deg, #43cea2, #185a9d, #43cea2)",
-            },
-          },
-        },
-      ],
-    },
-  };
+type Style = Record<string, string | number>;
 
-  await generateOGImage("og-main.png", jsx);
+// satori needs display:flex on every element with more than one child
+const el = (
+  style: Style,
+  children?: JSX.Element | string | (JSX.Element | string)[],
+): JSX.Element => ({
+  type: "div",
+  key: null,
+  props: { style: { display: "flex", ...style }, children },
+});
+
+// the notebook's own palette (app/notebook.css)
+const nb = {
+  paper: "#fbf5e4",
+  paperEdge: "#ece2c6",
+  ink: "#28374f",
+  inkSoft: "#56678a",
+  inkFaint: "#8b96ad",
+  accent: "#c44e4e",
+  rule: "rgba(88, 124, 178, 0.26)",
+  mline: "rgba(214, 86, 92, 0.45)",
+  cover1: "#30604a",
+  cover2: "#1b3a2e",
+  stickies: ["#fdf0a0", "#ffd3de", "#c8f0d0", "#cfe4ff", "#ffdcaa"],
+};
+
+const PAGE = { left: 70, top: 38, width: 1060, height: 548 };
+const LINE = 44;
+
+function fontFile(pkg: string, file: string): Buffer {
+  return readFileSync(
+    join(__dirname, "..", "node_modules", "@fontsource", pkg, "files", file),
+  );
+}
+
+async function generateResumeOGImage(): Promise<void> {
+  const { name } = resumeData.personalInfo;
+  const role = resumeData.personalInfo.title.split("|")[0]?.trim() ?? "";
+  const [firstName, ...rest] = name.split(" ");
+  const site = resumeData.personalInfo.links.portfolio.replace(
+    /^https?:\/\//,
+    "",
+  );
+
+  const rules = Array.from({ length: Math.floor(PAGE.height / LINE) }, (_, i) =>
+    el({
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: (i + 1) * LINE,
+      height: 2,
+      background: nb.rule,
+    }),
+  );
+
+  const rings = Array.from({ length: 10 }, (_, i) => {
+    const y = 34 + i * 52;
+    return [
+      el({
+        position: "absolute",
+        left: 22,
+        top: y + 2,
+        width: 16,
+        height: 16,
+        borderRadius: 8,
+        background: "#5b4a34",
+      }),
+      el({
+        position: "absolute",
+        left: -34,
+        top: y - 6,
+        width: 74,
+        height: 16,
+        borderRadius: 8,
+        background: "linear-gradient(180deg, #ffffff, #c9c9c9 45%, #8d8d8d)",
+        boxShadow: "0 3px 4px rgba(40, 25, 10, 0.45)",
+        transform: "rotate(-24deg)",
+      }),
+    ];
+  }).flat();
+
+  const sticky = el(
+    {
+      position: "absolute",
+      left: 150,
+      top: 74,
+      width: 410,
+      height: 392,
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      background: "linear-gradient(180deg, #fff4ad, #f6e07a)",
+      boxShadow: "0 22px 30px rgba(74, 50, 24, 0.32)",
+      transform: "rotate(-3deg)",
+    },
+    [
+      el({
+        position: "absolute",
+        top: -16,
+        left: 135,
+        width: 140,
+        height: 38,
+        background: "rgba(255, 255, 255, 0.55)",
+        transform: "rotate(2deg)",
+      }),
+      el(
+        {
+          fontFamily: "Caveat",
+          fontWeight: 700,
+          fontSize: 96,
+          color: nb.ink,
+          lineHeight: 0.95,
+        },
+        firstName ?? name,
+      ),
+      el(
+        {
+          fontFamily: "Caveat",
+          fontWeight: 700,
+          fontSize: 96,
+          color: nb.ink,
+          lineHeight: 0.95,
+        },
+        rest.join(" "),
+      ),
+      {
+        type: "svg",
+        key: null,
+        props: {
+          width: 260,
+          height: 22,
+          viewBox: "0 0 260 22",
+          style: { marginTop: 6 },
+          children: {
+            type: "path",
+            key: null,
+            props: {
+              d: "M4 14 C 60 4, 120 20, 180 10 S 240 8, 256 12",
+              stroke: nb.accent,
+              strokeWidth: 5,
+              fill: "none",
+              strokeLinecap: "round",
+            },
+          },
+        },
+      },
+      el(
+        { flexDirection: "column", alignItems: "center", marginTop: 12 },
+        role
+          .split(/ (?=at )/)
+          .map((line) =>
+            el(
+              {
+                fontFamily: "Patrick Hand",
+                fontSize: 30,
+                color: nb.inkSoft,
+                lineHeight: 1.2,
+              },
+              line,
+            ),
+          ),
+      ),
+    ],
+  );
+
+  const chips = el(
+    { flexWrap: "wrap", gap: 12, marginTop: 20, width: 440 },
+    resumeData.og.topSkills.map((skill, i) =>
+      el(
+        {
+          fontFamily: "Patrick Hand",
+          fontSize: 25,
+          color: nb.ink,
+          padding: "4px 16px",
+          background: nb.stickies[i % nb.stickies.length] ?? nb.paper,
+          border: "2px solid rgba(40, 55, 79, 0.55)",
+          borderRadius: 8,
+          transform: `rotate(${i % 2 ? 1.5 : -1.5}deg)`,
+        },
+        skill,
+      ),
+    ),
+  );
+
+  const notes = el(
+    {
+      position: "absolute",
+      left: 606,
+      top: 54,
+      width: 430,
+      flexDirection: "column",
+    },
+    [
+      el(
+        { fontFamily: "Patrick Hand", fontSize: 26, color: nb.inkFaint },
+        "field notes · full-stack engineering",
+      ),
+      el(
+        {
+          fontFamily: "Caveat",
+          fontWeight: 700,
+          fontSize: 54,
+          color: nb.ink,
+          lineHeight: 1.0,
+          marginTop: 6,
+        },
+        resumeData.og.identityLine,
+      ),
+      el(
+        {
+          fontFamily: "Patrick Hand",
+          fontSize: 25,
+          color: nb.inkSoft,
+          lineHeight: 1.35,
+          marginTop: 14,
+        },
+        resumeData.og.experienceLine,
+      ),
+      chips,
+      el(
+        {
+          fontFamily: "Caveat",
+          fontWeight: 700,
+          fontSize: 38,
+          color: nb.cover1,
+          marginTop: 16,
+        },
+        `${site} →`,
+      ),
+    ],
+  );
+
+  const jsx = el(
+    {
+      width: "100%",
+      height: "100%",
+      position: "relative",
+      background: "linear-gradient(180deg, #c69d6c, #ad814e)",
+    },
+    [
+      el({
+        position: "absolute",
+        inset: 0,
+        background:
+          "radial-gradient(circle at 50% 40%, rgba(255, 240, 210, 0.18), rgba(50, 25, 5, 0.28))",
+      }),
+      // back cover, then the page stack's edge, then the page
+      el({
+        position: "absolute",
+        left: PAGE.left + 14,
+        top: PAGE.top + 12,
+        width: PAGE.width,
+        height: PAGE.height,
+        borderRadius: 18,
+        background: `linear-gradient(140deg, ${nb.cover1}, ${nb.cover2})`,
+        boxShadow: "0 24px 40px rgba(50, 25, 5, 0.45)",
+      }),
+      el({
+        position: "absolute",
+        left: PAGE.left + 5,
+        top: PAGE.top + 5,
+        width: PAGE.width,
+        height: PAGE.height,
+        borderRadius: 14,
+        background: nb.paperEdge,
+      }),
+      el(
+        {
+          position: "absolute",
+          left: PAGE.left,
+          top: PAGE.top,
+          width: PAGE.width,
+          height: PAGE.height,
+          borderRadius: 14,
+          background: nb.paper,
+          overflow: "hidden",
+        },
+        [
+          ...rules,
+          el({
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: 116,
+            width: 3,
+            background: nb.mline,
+          }),
+          sticky,
+          notes,
+        ],
+      ),
+      el(
+        {
+          position: "absolute",
+          left: PAGE.left,
+          top: PAGE.top,
+          width: 60,
+          height: PAGE.height,
+        },
+        rings,
+      ),
+    ],
+  );
+
+  await generateOGImage("og-main.png", jsx, {
+    fonts: [
+      {
+        name: "Caveat",
+        data: fontFile("caveat", "caveat-latin-700-normal.woff"),
+        weight: 700,
+        style: "normal",
+      },
+      {
+        name: "Patrick Hand",
+        data: fontFile("patrick-hand", "patrick-hand-latin-400-normal.woff"),
+        weight: 400,
+        style: "normal",
+      },
+    ],
+  });
 }
 
 async function main(): Promise<void> {
