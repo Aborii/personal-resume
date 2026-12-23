@@ -24,7 +24,7 @@ export default function SummaryPage({ summary, stats, now }: { summary: string; 
             }`}
           >
             <span className="nb-hand relative inline-block px-2 text-[29px] font-bold leading-[var(--nb-line)]">
-              <SketchEllipse className="absolute -left-2.5 -top-2 h-[calc(100%_+_14px)] w-[calc(100%_+_20px)] text-[var(--nb-accent)]" />
+              <SketchEllipse className="absolute -left-2.5 top-0 -translate-y-2 h-[calc(100%_+_14px)] w-[calc(100%_+_20px)] text-[var(--nb-accent)]" />
               <span className="relative">{stat.value}</span>
             </span>
             <span className="nb-t-body text-[var(--nb-ink-soft)]">{stat.label}</span>

@@ -27,7 +27,7 @@ export default function ContactPage({ personalInfo }: { personalInfo: ResumeData
       <div>
         <p className="nb-hand nb-nosplit relative max-w-[420px] text-[32px] font-bold leading-[var(--nb-line)]">
           Let&apos;s <Hl color="y">build something</Hl>.
-          <PaperPlaneDoodle className="absolute -top-2 right-[-52px] h-auto w-[72px] text-[var(--nb-ink-soft)] sm:w-[96px]" size={110} />
+          <PaperPlaneDoodle className="absolute top-0 -translate-y-2 right-[-52px] h-auto w-[72px] text-[var(--nb-ink-soft)] sm:w-[96px]" size={110} />
         </p>
 
         <p className="nb-t-body mt-[var(--nb-line)] max-w-[430px]">

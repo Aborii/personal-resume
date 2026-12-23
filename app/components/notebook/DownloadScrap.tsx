@@ -45,8 +45,8 @@ export default function DownloadScrap({
         </div>
       </div>
       {/* the tape holding the slip to the page */}
-      <WashiTape color="rgba(238, 214, 150, 0.62)" rotate={-42} className="-left-6 -top-2" style={{ width: 66 }} />
-      <WashiTape color="rgba(238, 214, 150, 0.62)" rotate={38} className="-right-6 -top-2" style={{ width: 66 }} />
+      <WashiTape color="rgba(238, 214, 150, 0.62)" rotate={-42} className="-left-6 top-0 -translate-y-2" style={{ width: 66 }} />
+      <WashiTape color="rgba(238, 214, 150, 0.62)" rotate={38} className="-right-6 top-0 -translate-y-2" style={{ width: 66 }} />
     </div>
   );
 }
