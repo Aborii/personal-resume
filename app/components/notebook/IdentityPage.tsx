@@ -130,7 +130,7 @@ export default function IdentityPage({
       <div className="relative mt-[var(--nb-line)]">
         <DownloadScrap compact />
         {/* the mug sat here while the list was being written */}
-        <div className="pointer-events-none absolute -top-12 right-0 w-[118px] text-center" aria-hidden="true">
+        <div className="pointer-events-none absolute top-0 right-0 -translate-y-12 w-[118px] text-center" aria-hidden="true">
           <CoffeeRingDoodle size={112} />
           <span
             className="nb-marginnote block text-[13px] text-[var(--nb-ink-faint)]"

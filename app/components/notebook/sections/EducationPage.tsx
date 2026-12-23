@@ -32,14 +32,14 @@ export default function EducationPage({
       <SectionTitle note="the official bit">School days</SectionTitle>
 
       <div className="nb-nosplit relative mt-[var(--nb-line)]">
-        <div className="absolute -top-6 right-2 flex items-end gap-1">
+        <div className="absolute top-0 -translate-y-6 right-2 flex items-end gap-1">
           <MarginNote rotate={-3}>yes — the major was AI</MarginNote>
           <ArrowCurve className="mb-[-14px] text-[var(--nb-ink-soft)]" size={34} />
         </div>
 
         <div className="nb-cert">
-          <WashiTape color="rgba(216, 210, 198, 0.65)" rotate={-40} className="-left-5 -top-2" style={{ width: 58 }} />
-          <WashiTape color="rgba(216, 210, 198, 0.65)" rotate={38} className="-right-5 -top-2" style={{ width: 58 }} />
+          <WashiTape color="rgba(216, 210, 198, 0.65)" rotate={-40} className="-left-5 top-0 -translate-y-2" style={{ width: 58 }} />
+          <WashiTape color="rgba(216, 210, 198, 0.65)" rotate={38} className="-right-5 top-0 -translate-y-2" style={{ width: 58 }} />
 
           <p className="nb-hand text-center text-[17px] text-[var(--nb-ink-soft)]">this certifies that Abdullah earned a</p>
           <p className="nb-hand mt-1 text-center text-[24px] font-bold leading-[30px]">{education.degree}</p>

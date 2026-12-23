@@ -42,7 +42,7 @@ export default function ProjectsPage({ projects }: { projects: ProjectItem[] }) 
                 <WashiTape
                   color={TAPE_COLORS[i % TAPE_COLORS.length] ?? TAPE_COLORS[0]!}
                   rotate={i % 2 === 0 ? -3 : 2.5}
-                  className="-top-3 left-1/2 -translate-x-1/2"
+                  className="top-0 left-1/2 -translate-x-1/2 -translate-y-3"
                 />
 
                 <div className="flex items-baseline justify-between gap-2">
