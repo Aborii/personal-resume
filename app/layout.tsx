@@ -4,6 +4,7 @@ import "./globals.css";
 import DevBanner from "./components/DevBanner";
 import { ThemeProvider } from "./components/ThemeProvider";
 import resumeData from "../data/resumeData.json";
+import { SITE_URL } from "./utils/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,7 +32,7 @@ const currentRole = resumeData.experience.find((exp) => exp.current) || resumeDa
 const skillsList = Object.values(resumeData.skills).flat().slice(0, 8);
 
 export const metadata: Metadata = {
-  metadataBase: new URL(resumeData.personalInfo.links.portfolio),
+  metadataBase: new URL(SITE_URL),
   title: `${resumeData.personalInfo.name} - ${currentRole?.title || "Developer"}`,
   description: resumeData.summary,
   keywords: [
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${resumeData.personalInfo.name} - ${currentRole?.title || "Developer"}`,
     description: resumeData.summary,
-    url: resumeData.personalInfo.links.portfolio,
+    url: "/",
     siteName: `${resumeData.personalInfo.name} - Portfolio`,
     type: "website",
     locale: "en_US",

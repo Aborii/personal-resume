@@ -16,7 +16,7 @@ export function generateMetadata(pageType: "home", customTitle?: string, customD
   };
 
   const urls = {
-    home: personalInfo.links.portfolio,
+    home: "/",
   };
 
   const ogImages = {
@@ -39,6 +39,7 @@ export function generateMetadata(pageType: "home", customTitle?: string, customD
     ],
     authors: [{ name: personalInfo.name, url: personalInfo.links.linkedin }],
     creator: personalInfo.name,
+    alternates: { canonical: urls[pageType] },
     openGraph: {
       title,
       description,
