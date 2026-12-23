@@ -100,7 +100,7 @@ Senior Full-Stack Engineer with ~7 years of experience building SaaS platforms i
 **3 Miles** | Damascus, Syria
 *November 2021 to September 2022*
 
-- Contributed to full-stack Laravel, Vue.js, and Node.js projects, implementing features from requirements through production deployment and improving delivery timelines by ~50%.
+- Contributed to full-stack Laravel, Vue.js, and Node.js projects, implementing features from requirements through production deployment.
 - Delivered 2 production applications, cutting client delivery timelines by ~50%.
 
 ### Full-Stack JavaScript Developer
@@ -193,7 +193,7 @@ Senior Full-Stack Engineer with ~7 years of experience building SaaS platforms i
 ### Events Management System
 
 - Node.js/MongoDB, REST APIs
-- Developed event scheduling services; scaled APIs 3x capacity with 30% reliability gains.
+- Developed event scheduling services and their REST APIs.
 
 ---
 
@@ -201,7 +201,7 @@ Senior Full-Stack Engineer with ~7 years of experience building SaaS platforms i
 
 ### Bachelor of Information Engineering (Artificial Intelligence)
 **Arab International University** | Damascus, Syria
-*October 2016 - February 2022*
+*October 2016 to February 2022*
 GPA: 3.25 out of 4.00
 
 ---

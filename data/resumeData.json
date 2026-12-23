@@ -126,7 +126,7 @@
       "period": "November 2021 to September 2022",
       "current": false,
       "responsibilities": [
-        "Contributed to full-stack Laravel, Vue.js, and Node.js projects, implementing features from requirements through production deployment and improving delivery timelines by ~50%.",
+        "Contributed to full-stack Laravel, Vue.js, and Node.js projects, implementing features from requirements through production deployment.",
         "Delivered 2 production applications, cutting client delivery timelines by ~50%."
       ]
     },
@@ -266,7 +266,7 @@
       "name": "Events Management System",
       "details": [
         "Node.js/MongoDB, REST APIs",
-        "Developed event scheduling services; scaled APIs 3x capacity with 30% reliability gains."
+        "Developed event scheduling services and their REST APIs."
       ]
     }
   ],
@@ -274,7 +274,7 @@
     "degree": "Bachelor of Information Engineering (Artificial Intelligence)",
     "school": "Arab International University",
     "location": "Damascus, Syria",
-    "period": "October 2016 - February 2022",
+    "period": "October 2016 to February 2022",
     "gpa": "3.25 out of 4.00"
   },
   "languages": {

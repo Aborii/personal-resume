@@ -1,5 +1,9 @@
-import { Document, Paragraph, TextRun, AlignmentType, BorderStyle } from "docx";
+import { Document, Paragraph, TextRun, ExternalHyperlink, AlignmentType, BorderStyle } from "docx";
 import type { ResumeData } from "../types/resume-data";
+
+/** clickable text in Word's built-in hyperlink style; the text defaults to the url */
+const link = (text: string, url: string = text) =>
+  new ExternalHyperlink({ children: [new TextRun({ text, style: "Hyperlink" })], link: url });
 
 // Build the DOCX document and return the Document object
 export const buildResumeDOCX = (resumeData: ResumeData): Document => {
@@ -39,18 +43,21 @@ export const buildResumeDOCX = (resumeData: ResumeData): Document => {
     }),
     new Paragraph({
       children: [
-        new TextRun({
-          text: `${resumeData.personalInfo.phone} | ${resumeData.personalInfo.email}`,
-        }),
+        link(resumeData.personalInfo.phone, `tel:${resumeData.personalInfo.phone.replace(/[^+\d]/g, "")}`),
+        new TextRun(" | "),
+        link(resumeData.personalInfo.email, `mailto:${resumeData.personalInfo.email}`),
       ],
       alignment: AlignmentType.CENTER,
       spacing: { after: 50 },
     }),
     new Paragraph({
       children: [
-        new TextRun({
-          text: `LinkedIn: ${resumeData.personalInfo.links.linkedin} | Portfolio: ${resumeData.personalInfo.links.portfolio}`,
-        }),
+        new TextRun("LinkedIn: "),
+        link(resumeData.personalInfo.links.linkedin),
+        new TextRun(" | GitHub: "),
+        link(resumeData.personalInfo.links.github),
+        new TextRun(" | Portfolio: "),
+        link(resumeData.personalInfo.links.portfolio),
       ],
       alignment: AlignmentType.CENTER,
       spacing: { after: 200 },
@@ -298,14 +305,10 @@ export const buildResumeDOCX = (resumeData: ResumeData): Document => {
     );
 
     const projectLinks = project.links ?? (project.url ? [{ label: "URL", url: project.url }] : []);
-    projectLinks.forEach((link) => {
+    projectLinks.forEach((projectLink) => {
       children.push(
         new Paragraph({
-          children: [
-            new TextRun({
-              text: `${link.label}: ${link.url}`,
-            }),
-          ],
+          children: [new TextRun(`${projectLink.label}: `), link(projectLink.url)],
           spacing: { after: 50 },
         }),
       );
