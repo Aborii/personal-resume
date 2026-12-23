@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "../../utils/cn";
-import { PinDoodle, SketchUnderline, LinkOutDoodle } from "./doodles";
+import { PinDoodle, SketchUnderline, LinkOutDoodle, SketchEllipse } from "./doodles";
 
 /* ---------------- sticky note ---------------- */
 
@@ -164,5 +164,24 @@ export function MarginNote({
     <span className={cn("nb-marginnote", className)} style={{ "--rot": `${rotate}deg` } as React.CSSProperties}>
       {children}
     </span>
+  );
+}
+
+/* ---------------- circled stat ---------------- */
+
+/** a big hand-circled number with its label, exactly one ruled line tall */
+export function CircledStat({ value, label, className }: { value: string; label: string; className?: string }) {
+  return (
+    <p
+      /* fixed one-line height: the big numeral's line box would otherwise
+         run taller than the rule and push everything below it off-grid */
+      className={cn("flex h-[var(--nb-line)] items-baseline gap-4 leading-[var(--nb-line)]", className)}
+    >
+      <span className="nb-hand relative inline-block px-2 text-[29px] font-bold leading-[var(--nb-line)]">
+        <SketchEllipse className="absolute -left-2.5 top-0 -translate-y-2 h-[calc(100%_+_14px)] w-[calc(100%_+_20px)] text-[var(--nb-accent)]" />
+        <span className="relative">{value}</span>
+      </span>
+      <span className="nb-t-body text-[var(--nb-ink-soft)]">{label}</span>
+    </p>
   );
 }

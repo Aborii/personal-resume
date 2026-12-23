@@ -156,6 +156,11 @@
   z-index: 0;
   /* synced with the cover-opening rotation */
   transition: left 1.25s cubic-bezier(0.55, 0.06, 0.25, 1);
+  /* the board grows leftward from a fixed right edge as the cover opens;
+     right-to-left makes that fixed top-right corner its start point, which
+     is what browsers track for layout shift, so the opening is not counted
+     as the page jumping */
+  direction: rtl;
 }
 
 .nb-book[data-cover="closed"] .nb-bookback {
