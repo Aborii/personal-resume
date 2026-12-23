@@ -45,7 +45,7 @@ export default function IdentityPage({
       {/* pulled up so the sheet-level paperclip grips it against the page edge */}
       <div className="nb-polaroid float-right ml-4 -mt-[26px]">
         <Image
-          src="/Abdullah_Almofleh_image.jpg"
+          src="/Abdullah_Almofleh_image_400.webp"
           alt={`Photo of ${personalInfo.name}`}
           width={132}
           height={132}
