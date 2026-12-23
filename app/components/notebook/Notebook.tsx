@@ -70,7 +70,7 @@ const SectionBody = React.memo(function SectionBody({ section }: { section: Sect
 /** layout effects do not run while prerendering, so fall back there */
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** hydration-safe read of the pre-paint "seen this session" marker */
+/** hydration-safe read of the pre-paint "skip the cover" marker (seen this session, or a narrow viewport) */
 function useVisitedAtLoad() {
   return useSyncExternalStore(
     emptySubscribe,
