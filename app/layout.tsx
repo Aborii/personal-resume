@@ -1,20 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Caveat, Patrick_Hand } from "next/font/google";
+import { Caveat, Patrick_Hand } from "next/font/google";
 import "./globals.css";
 import DevBanner from "./components/DevBanner";
 import { ThemeProvider } from "./components/ThemeProvider";
 import resumeData from "../data/resumeData.json";
 import { SITE_URL } from "./utils/site";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 const caveat = Caveat({
   variable: "--font-caveat",
@@ -90,17 +80,18 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Runs before first paint: marks same-session visitors so the cover animation plays
-            once per session, and marks narrow viewports so a phone does not paint the
-            spread's opening page before React picks its own. */}
+        {/* Runs before first paint: skips the cover animation for same-session visitors and
+            on narrow viewports (where waiting for the cover delayed the first page by ~2s),
+            and marks narrow viewports so a phone does not paint the spread's opening page
+            before React picks its own. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var d=document.documentElement;if(sessionStorage.getItem("nb-open"))d.setAttribute("data-nb-visited","");if(location.hash)d.setAttribute("data-nb-await",location.hash.slice(1).replace(/[^a-zA-Z-]/g,""));else if(!matchMedia("(min-width: 1024px)").matches)d.setAttribute("data-nb-narrow","")}catch(e){}`,
+            __html: `try{var d=document.documentElement,n=!matchMedia("(min-width: 1024px)").matches;if(n||sessionStorage.getItem("nb-open"))d.setAttribute("data-nb-visited","");if(location.hash)d.setAttribute("data-nb-await",location.hash.slice(1).replace(/[^a-zA-Z-]/g,""));else if(n)d.setAttribute("data-nb-narrow","")}catch(e){}`,
           }}
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} ${patrickHand.variable} antialiased`}
+        className={`${caveat.variable} ${patrickHand.variable} antialiased`}
       >
         <ThemeProvider>
           <DevBanner />
