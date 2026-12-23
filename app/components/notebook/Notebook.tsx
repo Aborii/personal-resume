@@ -677,10 +677,14 @@ export default function Notebook() {
                 if (page.type === "blank") return null;
                 const startOfSection = page.type === "content" && page.col === 0;
                 const sectionDef = page.type === "content" ? sections[page.section] : undefined;
+                // the "Me" tab only exists in the phone tab row, so its panel is labelled from there
+                const panelId = startOfSection && sectionDef ? sectionDef.id : page.type === "me" && page.col === 0 ? "hello" : undefined;
                 return (
                   <div
                     key={page.type === "content" ? `c-${page.section}-${page.col}` : `${page.type}-${i}`}
-                    {...(startOfSection && sectionDef ? { id: `nb-panel-${sectionDef.id}`, role: "tabpanel", "aria-labelledby": `nb-tabd-${sectionDef.id}` } : {})}
+                    {...(panelId
+                      ? { id: `nb-panel-${panelId}`, role: "tabpanel", "aria-labelledby": panelId === "hello" ? "nb-tabm-hello" : `nb-tabd-${panelId}` }
+                      : {})}
                     className={`nb-sheetwrap ${page.type === "me" ? "nb-sheetwrap--me" : ""}`}
                     data-active={i === rightShown ? "true" : "false"}
                     data-anim={i === pos && i === animPage ? "true" : "false"}
