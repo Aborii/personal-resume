@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { InkLink, SectionTitle } from "./components/notebook/primitives";
-import { PaperPlaneDoodle, SketchEllipse } from "./components/notebook/doodles";
+import { CircledStat, InkLink, SectionTitle } from "./components/notebook/primitives";
+import { PaperPlaneDoodle } from "./components/notebook/doodles";
 import resumeData from "../data/resumeData.json";
 
 export const metadata: Metadata = {
@@ -17,13 +17,7 @@ export default function NotFound() {
           <div className="nb-sheet-inner">
             <SectionTitle note="a missing page ↓">Torn out</SectionTitle>
 
-            <p className="flex h-[var(--nb-line)] items-baseline gap-4 leading-[var(--nb-line)]">
-              <span className="nb-hand relative inline-block px-2 text-[29px] font-bold leading-[var(--nb-line)]">
-                <SketchEllipse className="absolute -left-2.5 top-0 -translate-y-2 h-[calc(100%_+_14px)] w-[calc(100%_+_20px)] text-[var(--nb-accent)]" />
-                <span className="relative">404</span>
-              </span>
-              <span className="nb-t-body text-[var(--nb-ink-soft)]">page not found</span>
-            </p>
+            <CircledStat value="404" label="page not found" />
 
             <p className="nb-t-lg mt-[var(--nb-line)]">
               This page isn&apos;t in the notebook. It may have been torn out, or the link has a typo.
