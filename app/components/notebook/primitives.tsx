@@ -41,9 +41,9 @@ export function StickyNote({
       }
     >
       {attach === "pin" && (
-        <PinDoodle className="absolute -top-2.5 left-1/2 -translate-x-1/2" size={27} />
+        <PinDoodle className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2.5" size={27} />
       )}
-      {attach === "tape" && <WashiTape color="rgba(226, 222, 214, 0.55)" className="-top-3 left-1/2 -translate-x-1/2" rotate={-2} />}
+      {attach === "tape" && <WashiTape color="rgba(226, 222, 214, 0.55)" className="top-0 left-1/2 -translate-x-1/2 -translate-y-3" rotate={-2} />}
       {children}
     </div>
   );

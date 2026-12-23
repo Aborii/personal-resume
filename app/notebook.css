@@ -406,6 +406,10 @@
 }
 
 /* blocks that must never tear across a page break */
+/* a doodle that pokes out above its block is raised with translate, never a
+   negative top: in the column flow Chrome places it on the page where its box
+   starts, so a box starting above a block at the top of a page lands on the
+   page before */
 .nb-nosplit {
   break-inside: avoid;
 }
