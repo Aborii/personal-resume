@@ -110,6 +110,22 @@ const addSectionTitle = (ctx: PDFContext, title: string): void => {
   ctx.yPosition += LAYOUT.sectionTitleBottomSpacing;
 };
 
+// Draws a centered line as one run of text (so every viewer spaces it exactly as
+// before) and lays a clickable area over each part that carries a url
+const drawCenteredParts = (ctx: PDFContext, parts: Array<{ text: string; url?: string }>, y: number): void => {
+  const line = parts.map((part) => part.text).join("");
+  ctx.doc.text(line, ctx.pageWidth / 2, y, { align: "center" });
+
+  const height = ctx.doc.getFontSize() / ctx.doc.internal.scaleFactor;
+  let x = ctx.pageWidth / 2 - ctx.doc.getTextWidth(line) / 2;
+  parts.forEach((part) => {
+    const width = ctx.doc.getTextWidth(part.text);
+    // y is the baseline; the box spans from cap height down past the descenders
+    if (part.url) ctx.doc.link(x, y - height * 0.8, width, height, { url: part.url });
+    x += width;
+  });
+};
+
 // Render header section
 const renderHeader = (ctx: PDFContext, personalInfo: ResumeData["personalInfo"]): void => {
   // Name in large bold text - pure black, centered
@@ -127,12 +143,35 @@ const renderHeader = (ctx: PDFContext, personalInfo: ResumeData["personalInfo"])
   // Contact info line 1: Location | Phone | Email
   ctx.doc.setFontSize(TYPOGRAPHY.headerContact.size);
   ctx.doc.setTextColor(COLORS.gray700.r, COLORS.gray700.g, COLORS.gray700.b);
-  const contactInfo = `${personalInfo.location} ${CHARS.pipe} ${personalInfo.phone} ${CHARS.pipe} ${personalInfo.email}`;
-  ctx.doc.text(contactInfo, ctx.pageWidth / 2, LAYOUT.headerContactY, { align: "center" });
+  const sep = ` ${CHARS.pipe} `;
+  drawCenteredParts(
+    ctx,
+    [
+      { text: personalInfo.location },
+      { text: sep },
+      { text: personalInfo.phone, url: `tel:${personalInfo.phone.replace(/[^+\d]/g, "")}` },
+      { text: sep },
+      { text: personalInfo.email, url: `mailto:${personalInfo.email}` },
+    ],
+    LAYOUT.headerContactY,
+  );
 
   // Links
-  const linksInfo = `LinkedIn: ${personalInfo.links.linkedin} ${CHARS.pipe} GitHub: ${personalInfo.links.github} ${CHARS.pipe} Portfolio: ${personalInfo.links.portfolio}`;
-  ctx.doc.text(linksInfo, ctx.pageWidth / 2, LAYOUT.headerLinksY, { align: "center" });
+  const { linkedin, github, portfolio } = personalInfo.links;
+  drawCenteredParts(
+    ctx,
+    [
+      { text: "LinkedIn: " },
+      { text: linkedin, url: linkedin },
+      { text: sep },
+      { text: "GitHub: " },
+      { text: github, url: github },
+      { text: sep },
+      { text: "Portfolio: " },
+      { text: portfolio, url: portfolio },
+    ],
+    LAYOUT.headerLinksY,
+  );
 
   ctx.yPosition = LAYOUT.headerEndY;
 };
